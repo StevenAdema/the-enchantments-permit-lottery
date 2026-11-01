@@ -1,59 +1,31 @@
-# 🏕️Enchantments Permit Lottery
+# Enchantments Permit Compass
 
-Wilderness permits for the rugged and beautiful Enchantment Permit Area can be extremely difficult to obtain. On the most popular days, only <b>1 in 400</b> applications was awarded a permit!
+A small Flask planning tool for comparing historical Enchantments permit-lottery award rates. Enter three distinct date-and-zone choices to see their individual historical rates, an illustrative combined estimate, and a same-date zone comparison.
 
-Each permit entry costs $6 USD and is limited to one per person. I've collected information from the lottery statistics data published byt te USDA Forest Service to help you make the best selection possible. 
+## What the planner shows
 
-I'm making my code and .csv files available which are much more useful than the 520 page PDF file provided by USDA Forest Service. 
+- A clear historical award-rate card for every selected choice, including the raw awards and requests behind that rate.
+- A visual, **same-date** comparison of all five zones, so the trade-off of changing a zone is explicit.
+- Historical weighted comparisons by zone and weekday.
+- A conservative explanation of the limits: historical data does not predict a future lottery; small samples can overstate a rate; and the combined estimate assumes independent choice outcomes.
 
-### ⛰️Enchantments Overview
-Permits are required to for overnight camping in the Enchantment Permit Area between May 15 and Oct 31. Due to the extremely high demand permits are awarded via a lottery that opperates from Feb 15 - 29, 2024.
+## Data provenance
 
-For more information about the permits, permit zones and how the lottery operates see https://www.recreation.gov/permits/233273.
+The raw data in `data/fseprd1162873.csv` contains 2024 lottery outcomes. `main.py` derives `data/2025_lottery.csv` by shifting dates 364 days so the 2024 weekday pattern aligns to a 2025 calendar. The application deliberately calls this out in the interface.
 
-### 🎟️Quick Lottery Stats (2023)
-- <b>6.8%</b> of all applications were awarded (2,558 out of 37,474).
-- Sunday permits are <b>4X</b> more likely to be awarded than Friday permits.
-- July, Aug, and Sep permits are <b>more than twice</b> as hard to obtain compared to Jun or Oct.
-- The lowest success rate is from the <b>Core Enchantment Zone</b> (1%). Highest is <b>Eightmile/Caroline Zone</b> (12%)
+That means the tool is best used to compare relative demand and to identify flexibility—not as an official forecast or a guarantee of a permit.
 
-### 🍀Lottery Selection Tool: Heatmap
-View the probabilty of a permit date and zone being awarded a permit as a heatmap. 
+## Run locally
 
-E.g. I am booking a trip during the final week of July. I am available to hike on any of July-22 through July-28. My preference is Core Zone, but I am ok with Stuart zone if the probability of a successfully awarded ticket is 9% compared to just 2% in core for the same date (07-23, Sun).
-<img src='/img/heatmap-4.png' width=100%>
-
-### 🍀Lottery Selection Tool: Probability Distribution
-Simulate the permit lottery to view the frequency of at least one permit being awarded. This is very useful if you have made many or varied entries.
-
-E.g. I, along with two friends, made 3 permit applications with 3 choices each (9 total). Our choices are entered in the var <b>lottery_dic</b> on line 27 of main.py. The plot_distribution() function will run the lottery simulation *n* times and plot the frequency of permit awarding.
+```sh
+./venv/bin/flask --app app run --debug
 ```
-lottery_dic = [
-    {'date': '2023-06-20', 'zone':'Snow Zone', 'n': 3},
-    {'date': '2023-06-21', 'zone':'Snow Zone', 'n': 3},
-    {'date': '2023-06-22', 'zone':'Stuart Zone', 'n': 2},
-    {'date': '2023-06-20', 'zone':'Core Zone', 'n': 1}
-]
-```
-In 755 of 1000 simulations we are awarded at least *one* of our choices.
-<img src='/img/distribution.png' width=100%>
-<br>
-<br>
-##📅Full Heatmap Calendar
-See below for the rates of successful permit applications by date and zone for permits in 2023.
-<img src='/img/heatmap-3.png' width=100%>
 
-lottery_dic = [
-        {'date': '2023-06-20', 'zone':'Snow Zone', 'n': 3},
-        {'date': '2023-06-21', 'zone':'Snow Zone', 'n': 3},
-        {'date': '2023-06-22', 'zone':'Stuart Zone', 'n': 2},
-        {'date': '2023-06-20', 'zone':'Core Zone', 'n': 1}
-    ]
-'''
-In 755 of 1000 simulations we are awarded at least *one* of our choices.
-<img src='/img/distribution.png' width=100%>
-<br>
-<br>
-##📅Full Heatmap Calendar
-See below for the rates of successful permit applications by date and zone for permits in 2023.
-<img src='/img/heatmap-3.png' width=100%>
+Then visit `http://127.0.0.1:5000`.
+
+## Source files
+
+- `app.py` — input validation, historical-rate calculations, and view model.
+- `templates/` — accessible planner and data visualization layout.
+- `static/css/styles.css` — responsive visual design and data-chart styles.
+- `data/2025_lottery.csv` — calendar-aligned historical rates used by the app.

@@ -1,84 +1,39 @@
 {% extends 'base.html' %}
 {% block content %}
-
-<!-- Calculator Section -->
-<section id="calculator-section">
-  <p>Select your desired permits and click <b>Calculate</b> to estimate your chances of 
-    securing a camping permit. Data is based on 2024 results.
-  </p>
-  <form method="POST">
-<!-- Error Message Display -->
-{% if error_message %}
-  <div class="error-message">{{ error_message }}</div>
-{% endif %}
-
-<!-- Container for the 3 combos -->
-<div class="combo-container">
-  <div id="combo">
-    <p id="selection">Permit Selection 1</p>
-    <label for="date1">Date:</label>
-    <input type="date" id="date1" name="date1" value="{{ selected_combos[0][0] or '2025-08-02' }}" required>
-    <label for="zone1">Zone:</label>
-    <select id="zone1" name="zone1" required>
-      <option value="Eightmile Zone" {% if selected_combos[0][1] == 'Eightmile Zone' %}selected{% endif %}>Eightmile Zone</option>
-      <option value="Stuart Zone" {% if selected_combos[0][1] == 'Stuart Zone' %}selected{% endif %}>Stuart Zone</option>
-      <option value="Colchuck Zone" {% if selected_combos[0][1] == 'Colchuck Zone' %}selected{% endif %}>Colchuck Zone</option>
-      <option value="Core Enchantment Zone" {% if selected_combos[0][1] == 'Core Enchantment Zone' %}selected{% elif not selected_combos[0][1] %}selected{% endif %}>Core Enchantment Zone</option>
-      <option value="Snow Zone" {% if selected_combos[0][1] == 'Snow Zone' %}selected{% endif %}>Snow Zone</option>
-    </select>
-    <!-- Display the probability for the selected combo -->
-    <p>Permit Awarded: <b>{{individual_probabilities[0]}}%</b></p>
-  </div>
-
-  <div id="combo">
-    <p id="selection">Permit Selection 2</p>
-    <label for="date2">Date:</label>
-    <input type="date" id="date2" name="date2" value="{{ selected_combos[1][0] or '2025-08-02' }}" required>
-    <label for="zone2">Zone:</label>
-    <select id="zone2" name="zone2" required>
-      <option value="Eightmile Zone" {% if selected_combos[1][1] == 'Eightmile Zone' %}selected{% endif %}>Eightmile Zone</option>
-      <option value="Stuart Zone" {% if selected_combos[1][1] == 'Stuart Zone' %}selected{% endif %}>Stuart Zone</option>
-      <option value="Colchuck Zone" {% if selected_combos[1][1] == 'Colchuck Zone' %}selected{% elif not selected_combos[1][1] %}selected{% endif %}>Colchuck Zone</option>
-      <option value="Core Enchantment Zone" {% if selected_combos[1][1] == 'Core Enchantment Zone' %}selected{% endif %}>Core Enchantment Zone</option>
-      <option value="Snow Zone" {% if selected_combos[1][1] == 'Snow Zone' %}selected{% endif %}>Snow Zone</option>
-    </select>
-    <p>Permit Awarded: <b>{{individual_probabilities[1]}}%</b></p>
-  </div>
-
-  <div id="combo">
-    <p id="selection">Permit Selection 3</p>
-    <label for="date3">Date:</label>
-    <input type="date" id="date3" name="date3" value="{{ selected_combos[2][0] or '2025-08-02' }}" required>
-    <label for="zone3">Zone:</label>
-    <select id="zone3" name="zone3" required>
-      <option value="Eightmile Zone" {% if selected_combos[2][1] == 'Eightmile Zone' %}selected{% endif %}>Eightmile Zone</option>
-      <option value="Stuart Zone" {% if selected_combos[2][1] == 'Stuart Zone' %}selected{% endif %}>Stuart Zone</option>
-      <option value="Colchuck Zone" {% if selected_combos[2][1] == 'Colchuck Zone' %}selected{% endif %}>Colchuck Zone</option>
-      <option value="Core Enchantment Zone" {% if selected_combos[2][1] == 'Core Enchantment Zone' %}selected{% endif %}>Core Enchantment Zone</option>
-      <option value="Snow Zone" {% if selected_combos[2][1] == 'Snow Zone' %}selected{% elif not selected_combos[2][1] %}selected{% endif %}>Snow Zone</option>
-    </select>
-    <p>Permit Awarded: <b>{{individual_probabilities[2]}}%</b></p>
-  </div>
-</div>
-
-<button type="submit">Calculate</button>
-
-<div class="probability-display">
-  <div id="total-probability">
-    <h3>Permit Success Chance: </h3>
-  </div>
-  <div class="progress-bar-container">
-    <div class="progress-bar" id="progress-bar" style="width: {{ total_probability or 4.1 }}%;">{{ total_probability or 4 }}%</div>
-  </div>
-</div>
+<section class="planner shell" id="planner" aria-labelledby="planner-title">
+  <div class="section-heading"><div><p class="eyebrow eyebrow--dark">01 · PERMIT SELECTION</p><h2 id="planner-title">Select your permits.</h2></div><p>Each card looks up the historical award rate for the date-and-zone request. Use three distinct choices to explore to determine the likelihood a permit awarded for the choices.</p></div>
+  <form method="post" class="plan-form" novalidate>
+    {% if error_message %}<div class="form-alert" role="alert">{{ error_message }}</div>{% endif %}
+    <div class="choice-grid">
+      {% for selection in selections %}
+        <fieldset class="choice-card"><legend><span>Choice {{ loop.index }}</span> <small>date + zone</small></legend>
+          <label for="date{{ loop.index }}">Entry date</label><input type="date" id="date{{ loop.index }}" name="date{{ loop.index }}" min="{{ date_min }}" max="{{ date_max }}" value="{{ selection[0] }}" required>
+          <label for="zone{{ loop.index }}">Permit zone</label><select id="zone{{ loop.index }}" name="zone{{ loop.index }}" required>{% for zone in zones %}<option value="{{ zone }}" {% if selection[1] == zone %}selected{% endif %}>{{ zone }}</option>{% endfor %}</select>
+        </fieldset>
+      {% endfor %}
+    </div>
+    <div class="form-footer"><p>This simulator uses 2024 outcomes mapped to the {{ date_min[:4] }} calendar shifted to match weekdays. Dates outside the season are intentionally unavailable.</p><button type="submit">Refresh my odds <span aria-hidden="true">→</span></button></div>
+  </form>
 </section>
 
-<!-- Static Article Section -->
-<section id="article-section">
-  <h2>Lottery Process Overview</h2>
-  <p>
-    Lorem ipsum dolor sit amet, consectetur adipiscing elit. 
-  </p>
+<section class="results-band" aria-labelledby="results-title"><div class="shell">
+  <div class="results-intro"><div><p class="eyebrow">02 · PERMIT RESULT {% if is_example %}<span class="sample-tag">EXAMPLE PLAN</span>{% endif %}</p><h2 id="results-title">Your odds of receiving a permit.</h2></div><p>Historical results are evidence, not a promise. These graphics show the simulated likelihood of your choices resulting in an awarded permit.</p></div>
+  <div class="chance-layout">
+    <article class="total-chance"><p class="stat-label">EST. CHANCE OF <b>ANY</b> PERMIT</p><div class="ring" style="--chance: {{ plan.combined_rate }}"><div class="ring__inside"><strong>{{ plan.combined_rate }}<small>%</small></strong><span></span></div></div><p class="fine-print">A simple combination of the three rates. One application (three choices) can receive only one permit.</p></article>
+    <div class="choice-results">{% for choice in plan.choices %}<article class="choice-result choice-result--{{ choice.tier }}"><div class="choice-result__top"><span>CHOICE {{ choice.position }}</span><span class="tier-pill">{{ choice.label }}</span></div><div class="choice-result__rate">{{ '%.1f'|format(choice.rate) }}<small>%</small></div><p>{{ choice.date_label }} · {{ choice.zone }}</p><p class="result-source">2024 application results</p><div class="evidence-line"><span><b>{{ choice.awarded }}</b> awards</span><span><b>{{ choice.applications }}</b> requests</span></div></article>{% endfor %}</div>
+  </div>
+</div></section>
+
+<section class="decision shell" aria-labelledby="decision-title">
+  <div class="section-heading section-heading--compact"><div><p class="eyebrow eyebrow--dark">03 · DECISION COMPASS</p><h2 id="decision-title">Other options for your selected dates.</h2></div><p>Each horizontal bar compares all five zones on the same day as your selection. Longer bars mean a higher historical award rate.</p></div>
+  <div class="atlas-grid">{% for choice in plan.choices %}<article class="atlas-card"><div class="atlas-card__head"><div><span>CHOICE {{ choice.position }} · {{ choice.date_label }}</span><h3>{{ choice.zone }}</h3></div>{% if choice.lift > 0 %}<p class="lift">+{{ '%.1f'|format(choice.lift) }} pts<br><small>best zone on this date</small></p>{% else %}<p class="lift lift--best">Best historical<br><small>rate that day</small></p>{% endif %}</div><div class="zone-bars" role="img" aria-label="Historical award rates by zone for {{ choice.date_label }}">{% for option in choice.options %}<div class="zone-bar {% if option.selected %}zone-bar--selected{% endif %}"><div class="zone-bar__label"><span>{{ option.zone.replace(' Zone', '') }}</span><b>{{ '%.1f'|format(option.rate) }}%</b></div><div class="zone-bar__track"><span class="zone-bar__fill zone-bar__fill--{{ option.tier }}" style="width: {{ option.width }}%"></span></div></div>{% endfor %}</div></article>{% endfor %}</div>
+  <aside class="strategy-note"><span class="strategy-note__number">{{ plan.opportunities|length }}</span><div><p class="eyebrow eyebrow--dark">FLEXIBILITY FINDER</p>{% if plan.opportunities %}<h3>There {{ 'is' if plan.opportunities|length == 1 else 'are' }} {{ plan.opportunities|length }} higher-rate zone option{{ '' if plan.opportunities|length == 1 else 's' }} on your selected date{{ '' if plan.opportunities|length == 1 else 's' }}.</h3><p>Your clearest trade-off is Choice {{ plan.opportunities[0].position }}: {{ plan.opportunities[0].zone.replace(' Zone', '') }} historically returned {{ '%.1f'|format(plan.opportunities[0].rate) }}%, versus {{ '%.1f'|format(plan.opportunities[0].best.rate) }}% for {{ plan.opportunities[0].best.zone.replace(' Zone', '') }} on {{ plan.opportunities[0].date_label }}.</p>{% else %}<h3>Your selected zones have the highest historical rate for their dates.</h3><p>You have already chosen the strongest zone option in the historical record for each of these dates. Consider broader date flexibility next.</p>{% endif %}</div></aside>
 </section>
 
+<section class="evidence" id="evidence" aria-labelledby="evidence-title"><div class="shell evidence__grid">
+  <div class="evidence__copy"><p class="eyebrow eyebrow--dark">04 · WHAT THE DATA SAYS</p><h2 id="evidence-title">Flexibility is key.</h2><p>In 2024 only {{ "{:,}".format(plan.total_awarded) }} requests were rewarded to the <b>{{ "{:,}".format(plan.total_requests) }}</b> date-and-zone requests. That is a {{ plan.overall_rate }}% request-level award rate.</p><p class="fine-print">The best way ton increase your likelihood of receiving a permit is to target dates and zones with fewer requests (i.e. a higher award-rate). A Sunday permit is 3X more likely to awarded than a Friday one.</p></div>
+  <div class="evidence__charts"><article class="chart-card"><div class="chart-card__heading"><h3>Zone comparison</h3><span>weighted award rate</span></div><div class="benchmark-bars">{% for row in benchmarks.zones %}<div class="benchmark-row"><span>{{ row.zone.replace(' Zone', '') }}</span><div><i class="benchmark-fill benchmark-fill--{{ row.tier }}" style="width: {{ row.width }}%"></i></div><b>{{ row.rate }}%</b></div>{% endfor %}</div></article><article class="chart-card weekday-card"><div class="chart-card__heading"><h3>Day-of-week pattern</h3><span>weighted award rate</span></div><div class="weekday-chart" role="img" aria-label="Historical weighted award rates by day of week">{% for row in benchmarks.weekdays %}<div class="weekday"><span class="weekday__value">{{ row.rate }}%</span><div class="weekday__track"><i style="height: {{ row.height }}%"></i></div><b>{{ row.short }}</b></div>{% endfor %}</div></article></div>
+</div></section>
+
+<section class="method shell" id="how-it-works" aria-labelledby="method-title"><div><p class="eyebrow eyebrow--dark">05 · HOW IT WORKS</p><h2 id="method-title">The math.</h2><p class="method__intro">The planner turns the included historical results into comparable rates. It does not predict or influence the official lottery.</p></div><div class="method__items"><article class="math-card"><span>01 · SINGLE CHOICE</span><h3>Historical award rate</h3><code>rate = awards ÷ requests x 100</code><p>For each date-and-zone pair, the rate is the recorded awards divided by recorded requests. Your result card includes both counts so you can judge the sample size.</p></article><article class="math-card"><span>02 · THREE CHOICES</span><h3>Combined planning estimate</h3><code>P(≥1) = 1 − ∏(1 − pᵢ)</code><p>Each selected rate is converted to a decimal <em>pᵢ</em>. The calculator multiplies the chance of no award for every choice, then subtracts that result from 1.</p></article><article class="math-card"><span>03 · IMPORTANT LIMITS</span><h3>Compare, don’t promise</h3><p>The project maps 2024 outcomes to the 2025 calendar by weekday. Choice outcomes may be related, one application can receive only one permit, and small samples can make a rate look unusually high.</p></article></div></section>
 {% endblock %}
